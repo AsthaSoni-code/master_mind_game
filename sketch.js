@@ -1,3 +1,4 @@
+const { isEqual } = require("./isEqual");
 const { create: createPegs } = require("./peg");
 const r = require("raylib");
 
@@ -14,20 +15,35 @@ const changeColor = (pegs, colorPallet, currentPosition) => {
   return pegs;
 };
 
-function switchColumns(currentPosition) {
+const switchColumns = (currentPosition) => {
   const { column } = currentPosition;
 
   if (r.IsKeyPressed(r.KEY_RIGHT) && column < 3) currentPosition.column++;
   if (r.IsKeyPressed(r.KEY_LEFT) && column > 0) currentPosition.column--;
 
   return currentPosition;
-}
+};
+
+const switchRows = (currentPosition, pegs) => {
+  const isFilled = (peg) => {
+    return !isEqual(peg.color, r.GRAY);
+  };
+
+  const { row } = currentPosition;
+  const filled = pegs[row].every(isFilled);
+  if (r.IsKeyPressed(r.KEY_ENTER) && filled && row < 9) {
+    currentPosition.row++;
+    currentPosition.column = 0;
+  }
+  return currentPosition;
+};
 
 const update = (world) => {
   const { pegs, colorPallet, currentPosition } = world;
   const { row, column } = currentPosition;
 
   world.currentPosition = switchColumns(currentPosition);
+  world.currentPosition = switchRows(currentPosition, pegs);
   world.pegs = changeColor(pegs, colorPallet, currentPosition);
   world.posIndicator = { ...pegs[row][column], color: r.BLACK };
 };
