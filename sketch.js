@@ -101,6 +101,18 @@ const draw = (world) => {
     r.DrawText("Loose", 100, r.GetScreenHeight() / 2, 60, r.GREEN);
   }
 
+  r.DrawRectangle(50, 900, 50, 50, r.RED);
+  r.DrawRectangle(100, 900, 50, 50, r.PURPLE);
+  r.DrawRectangle(150, 900, 50, 50, r.GOLD);
+  r.DrawRectangle(200, 900, 50, 50, r.BLUE);
+  r.DrawRectangle(250, 900, 50, 50, r.PINK);
+
+  r.DrawText("1", 50 + 10, 900 + 10, 25, r.BLACK);
+  r.DrawText("2", 100 + 10, 900 + 10, 25, r.BLACK);
+  r.DrawText("3", 150 + 10, 900 + 10, 25, r.BLACK);
+  r.DrawText("4", 200 + 10, 900 + 10, 25, r.BLACK);
+  r.DrawText("5", 250 + 10, 900 + 10, 25, r.BLACK);
+
   r.EndDrawing();
 };
 
@@ -108,17 +120,28 @@ const teardown = () => {
   r.CloseWindow();
 };
 
-// const getRandomColor = () => {
-//   const colourCode = [
-//     { color: r.PINK },
-//     { color: r.BLUE },
-//     { color: r.GOLD },
-//     { color: r.PURPLE },
-//   ];
+const getRandomColor = () => {
+  const result = [];
+  const colourCode = [
+    { color: r.PINK },
+    { color: r.BLUE },
+    { color: r.GOLD },
+    { color: r.PURPLE },
+  ];
 
-//   for (let i = 0;i<4;i++ ){
-//   }
-// }
+  const someRandom = [
+    [1, 2, 3, 0],
+    [2, 3, 0, 1],
+    [0, 3, 2, 1],
+  ];
+
+  const random = r.GetRandomValue(0, 2);
+
+  for (const value of someRandom[random]) {
+    result.push(colourCode[value]);
+  }
+  return result;
+};
 
 const setup = () => {
   const window = {
@@ -148,12 +171,15 @@ const setup = () => {
   const posIndicator = { ...pegs[0][0], color: r.BLACK };
   const indicators = createIndicator();
 
-  const colourCode = [
-    { color: r.PINK },
-    { color: r.BLUE },
-    { color: r.GOLD },
-    { color: r.PURPLE },
-  ];
+  // const colourCode = [
+  //   { color: r.PINK },
+  //   { color: r.BLUE },
+  //   { color: r.GOLD },
+  //   { color: r.PURPLE },
+  // ];
+
+  const colourCode = getRandomColor();
+  console.log(colourCode);
 
   const game = { win: false, loose: false };
 
