@@ -1,3 +1,4 @@
+const { create: createPegs } = require("./peg");
 const r = require("raylib");
 
 const running = () => {
@@ -6,9 +7,15 @@ const running = () => {
 
 const update = (world) => {};
 
+const drawPeg = (peg) => {
+  r.DrawCircleV(peg, peg.radius, peg.color);
+};
+
 const draw = (world) => {
   r.BeginDrawing();
   r.ClearBackground(world.window.BG);
+
+  world.pegs.forEach(drawPeg);
 
   r.EndDrawing();
 };
@@ -30,7 +37,10 @@ const setup = () => {
   r.InitWindow(window.WIDTH, window.HEIGHT, window.TITLE);
   r.SetTargetFPS(window.FPS);
 
-  return { window };
+  const pegs = createPegs();
+  console.log(pegs);
+
+  return { window, pegs };
 };
 
 module.exports = { running, setup, update, draw, teardown };
