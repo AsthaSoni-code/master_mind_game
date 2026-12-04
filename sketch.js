@@ -7,15 +7,16 @@ const running = () => {
 
 const update = (world) => {};
 
-const drawPeg = (rows) => {
-  rows.forEach((peg) => r.DrawCircleV(peg, peg.radius, peg.color));
+const drawPegs = (rows) => {
+  const drawColumns = (peg) => r.DrawCircleV(peg, peg.radius, peg.color);
+  rows.forEach(drawColumns);
 };
 
 const draw = (world) => {
   r.BeginDrawing();
   r.ClearBackground(world.window.BG);
 
-  world.pegs.forEach(drawPeg);
+  world.pegs.forEach(drawPegs);
 
   r.EndDrawing();
 };
