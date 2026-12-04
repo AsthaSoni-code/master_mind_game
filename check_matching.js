@@ -2,27 +2,47 @@ const r = require("raylib");
 const { isEqual } = require("./isEqual");
 
 const blocks = [
-  { x: 100, y: 100, w: 200, h: 100, colour: r.RED },
-  { x: 100, y: 100, w: 200, h: 100, colour: r.BLUE },
-  { x: 100, y: 100, w: 200, h: 100, colour: r.GREEN },
-  { x: 100, y: 100, w: 200, h: 100, colour: r.GOLD },
+  { x: 40, y: 40, radius: 30, color: { r: 230, g: 41, b: 55, a: 255 } },
+  {
+    x: 120,
+    y: 40,
+    radius: 30,
+    color: { r: 200, g: 122, b: 255, a: 255 },
+  },
+  {
+    x: 200,
+    y: 40,
+    radius: 30,
+    color: { r: 255, g: 203, b: 0, a: 255 },
+  },
+  {
+    x: 280,
+    y: 40,
+    radius: 30,
+    color: r.GREEN,
+  },
 ];
 
 const colourCode = [
-  { colour: r.GREEN },
-  { colour: r.BLUE },
-  { colour: r.GOLD },
-  { colour: r.PURPLE },
+  { color: r.GREEN },
+  { color: r.BLUE },
+  { color: r.GOLD },
+  { color: r.PURPLE },
 ];
 
-const isColourPresent = (array1, array2) => {
+const isColorPresent = (userInput, codeColour) => {
+  const array1 = [...userInput];
+  const array2 = [...codeColour];
+
   const result = [];
 
   for (let i = 0; i < array1.length; i++) {
     for (let j = 0; j < array2.length; j++) {
       if (isEqual(array1[i], array2[j])) {
-        const colour = i === j ? { green: r.GREEN } : { orange: r.ORANGE };
-        result.push(colour);
+        const color = i === j ? r.GREEN : r.ORANGE;
+        result.push({ color });
+        array2.splice(j, 1, " ");
+        continue;
       }
     }
   }
@@ -31,10 +51,10 @@ const isColourPresent = (array1, array2) => {
 };
 
 const getIndication = (blocks, colourCode) => {
-  const userInputColour = blocks.map((n) => n.colour);
-  const codeColour = colourCode.map((a) => a.colour);
+  const userInputColour = blocks.map((n) => n.color);
+  const codeColour = colourCode.map((a) => a.color);
 
-  return isColourPresent(userInputColour, codeColour);
+  return isColorPresent(userInputColour, codeColour);
 };
 
-console.log(getIndication(blocks, colourCode));
+module.exports = { getIndication };

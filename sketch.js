@@ -2,6 +2,7 @@ const r = require("raylib");
 const { create: createIndicator } = require("./indicator.js");
 const { isEqual } = require("./isEqual");
 const { create: createPegs } = require("./peg");
+const { getIndication } = require("./check_matching.js");
 
 const running = () => {
   return !r.WindowShouldClose();
@@ -31,19 +32,36 @@ const switchRows = (currentPosition) => {
   return currentPosition;
 };
 
+const changeIndicatorColor = (indicatorRow, indicatorColor) => {
+  for (let i = 0; i < indicatorRow.length; i++) {
+    indicatorRow[i].color =
+      indicatorColor[i] === undefined ? r.GRAY : indicatorColor[i].color;
+  }
+  return indicatorRow;
+};
+
 const update = (world) => {
-  const { pegs, colorPallet, currentPosition } = world;
+  const { pegs, colorPallet, currentPosition, indicators } = world;
   const { row, column } = currentPosition;
+  if (world.game.win || world.game.loose) return;
 
   world.currentPosition = switchColumns(currentPosition);
+  world.pegs = changeColor(pegs, colorPallet, currentPosition);
 
   const filled = pegs[row].every((peg) => !isEqual(peg.color, r.GRAY));
+  if (r.IsKeyPressed(r.KEY_ENTER) && filled && row < 10) {
+    const indicatorColors = getIndication(pegs[row], world.colourCode);
+    indicators[row] = changeIndicatorColor(indicators[row], indicatorColors);
 
-  if (r.IsKeyPressed(r.KEY_ENTER) && filled && row < 9) {
+    world.game.win =
+      indicatorColors.every((indicatorColor) =>
+        isEqual(indicatorColor.color, r.GREEN),
+      ) && indicatorColors.length === 4;
+
     world.currentPosition = switchRows(currentPosition);
+    world.game.loose = currentPosition.row === 10 && !world.game.win;
   }
 
-  world.pegs = changeColor(pegs, colorPallet, currentPosition);
   world.posIndicator = { ...pegs[row][column], color: r.BLACK };
 };
 
@@ -75,12 +93,32 @@ const draw = (world) => {
     posIndicator.color,
   );
 
+  if (world.game.win) {
+    r.DrawText("Win", 100, r.GetScreenHeight() / 2, 60, r.GREEN);
+  }
+
+  if (world.game.loose) {
+    r.DrawText("Loose", 100, r.GetScreenHeight() / 2, 60, r.GREEN);
+  }
+
   r.EndDrawing();
 };
 
 const teardown = () => {
   r.CloseWindow();
 };
+
+// const getRandomColor = () => {
+//   const colourCode = [
+//     { color: r.PINK },
+//     { color: r.BLUE },
+//     { color: r.GOLD },
+//     { color: r.PURPLE },
+//   ];
+
+//   for (let i = 0;i<4;i++ ){
+//   }
+// }
 
 const setup = () => {
   const window = {
@@ -99,7 +137,7 @@ const setup = () => {
     53: r.PINK, // 5
   };
 
-  r.SetConfigFlags(r.FLAG_WINDOW_HIGHDPI);
+  // r.SetConfigFlags(r.FLAG_WINDOW_HIGHDPI);
   r.SetTraceLogLevel(r.LOG_NONE);
   r.InitWindow(window.WIDTH, window.HEIGHT, window.TITLE);
   r.SetTargetFPS(window.FPS);
@@ -110,13 +148,24 @@ const setup = () => {
   const posIndicator = { ...pegs[0][0], color: r.BLACK };
   const indicators = createIndicator();
 
+  const colourCode = [
+    { color: r.PINK },
+    { color: r.BLUE },
+    { color: r.GOLD },
+    { color: r.PURPLE },
+  ];
+
+  const game = { win: false, loose: false };
+
   return {
+    game,
     window,
     pegs,
     colorPallet,
     currentPosition,
     posIndicator,
     indicators,
+    colourCode,
   };
 };
 
