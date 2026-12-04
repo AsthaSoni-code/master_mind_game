@@ -76,6 +76,20 @@ const drawIndicators = (rows) => {
   rows.forEach(drawColumns);
 };
 
+const drawPallerForUser = () => {
+  r.DrawRectangle(50, 850, 50, 50, r.RED);
+  r.DrawRectangle(110, 850, 50, 50, r.PURPLE);
+  r.DrawRectangle(170, 850, 50, 50, r.GOLD);
+  r.DrawRectangle(230, 850, 50, 50, r.BLUE);
+  r.DrawRectangle(290, 850, 50, 50, r.PINK);
+
+  r.DrawText("1", 50 + 10, 850 + 10, 25, r.BLACK);
+  r.DrawText("2", 110 + 10, 850 + 10, 25, r.BLACK);
+  r.DrawText("3", 170 + 10, 850 + 10, 25, r.BLACK);
+  r.DrawText("4", 230 + 10, 850 + 10, 25, r.BLACK);
+  r.DrawText("5", 290 + 10, 850 + 10, 25, r.BLACK);
+};
+
 const draw = (world) => {
   const { posIndicator } = world;
   r.BeginDrawing();
@@ -98,20 +112,10 @@ const draw = (world) => {
   }
 
   if (world.game.loose) {
-    r.DrawText("Loose", 100, r.GetScreenHeight() / 2, 60, r.GREEN);
+    r.DrawText("Loose", 100, r.GetScreenHeight() / 2, 60, r.RED);
   }
 
-  r.DrawRectangle(50, 900, 50, 50, r.RED);
-  r.DrawRectangle(100, 900, 50, 50, r.PURPLE);
-  r.DrawRectangle(150, 900, 50, 50, r.GOLD);
-  r.DrawRectangle(200, 900, 50, 50, r.BLUE);
-  r.DrawRectangle(250, 900, 50, 50, r.PINK);
-
-  r.DrawText("1", 50 + 10, 900 + 10, 25, r.BLACK);
-  r.DrawText("2", 100 + 10, 900 + 10, 25, r.BLACK);
-  r.DrawText("3", 150 + 10, 900 + 10, 25, r.BLACK);
-  r.DrawText("4", 200 + 10, 900 + 10, 25, r.BLACK);
-  r.DrawText("5", 250 + 10, 900 + 10, 25, r.BLACK);
+  drawPallerForUser();
 
   r.EndDrawing();
 };
@@ -160,7 +164,6 @@ const setup = () => {
     53: r.PINK, // 5
   };
 
-  // r.SetConfigFlags(r.FLAG_WINDOW_HIGHDPI);
   r.SetTraceLogLevel(r.LOG_NONE);
   r.InitWindow(window.WIDTH, window.HEIGHT, window.TITLE);
   r.SetTargetFPS(window.FPS);
@@ -171,15 +174,7 @@ const setup = () => {
   const posIndicator = { ...pegs[0][0], color: r.BLACK };
   const indicators = createIndicator();
 
-  // const colourCode = [
-  //   { color: r.PINK },
-  //   { color: r.BLUE },
-  //   { color: r.GOLD },
-  //   { color: r.PURPLE },
-  // ];
-
   const colourCode = getRandomColor();
-  console.log(colourCode);
 
   const game = { win: false, loose: false };
 
