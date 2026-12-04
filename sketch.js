@@ -13,6 +13,7 @@ const changeColor = (pegs, colorPallet, currentPosition) => {
 
   return pegs;
 };
+
 function switchColumns(currentPosition) {
   const { column } = currentPosition;
 
@@ -24,8 +25,11 @@ function switchColumns(currentPosition) {
 
 const update = (world) => {
   const { pegs, colorPallet, currentPosition } = world;
+  const { row, column } = currentPosition;
+
   world.currentPosition = switchColumns(currentPosition);
   world.pegs = changeColor(pegs, colorPallet, currentPosition);
+  world.posIndicator = { ...pegs[row][column], color: r.BLACK };
 };
 
 const drawPegs = (rows) => {
@@ -34,10 +38,20 @@ const drawPegs = (rows) => {
 };
 
 const draw = (world) => {
+  const { posIndicator } = world;
   r.BeginDrawing();
   r.ClearBackground(world.window.BG);
 
   world.pegs.forEach(drawPegs);
+  r.DrawRing(
+    posIndicator,
+    posIndicator.radius,
+    posIndicator.radius + 5,
+    0,
+    360,
+    30,
+    posIndicator.color,
+  );
 
   r.EndDrawing();
 };
@@ -63,6 +77,7 @@ const setup = () => {
     53: r.PINK, // 5
   };
 
+  r.SetConfigFlags(r.FLAG_WINDOW_HIGHDPI);
   r.SetTraceLogLevel(r.LOG_NONE);
   r.InitWindow(window.WIDTH, window.HEIGHT, window.TITLE);
   r.SetTargetFPS(window.FPS);
@@ -70,7 +85,9 @@ const setup = () => {
   const pegs = createPegs();
   const currentPosition = { column: 0, row: 0 };
 
-  return { window, pegs, colorPallet, currentPosition };
+  const posIndicator = { ...pegs[0][0], color: r.BLACK };
+
+  return { window, pegs, colorPallet, currentPosition, posIndicator };
 };
 
 module.exports = { running, setup, update, draw, teardown };
