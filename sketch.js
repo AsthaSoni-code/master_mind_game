@@ -5,7 +5,28 @@ const running = () => {
   return !r.WindowShouldClose();
 };
 
-const update = (world) => {};
+const changeColor = (pegs, colorPallet, currentPosition) => {
+  const { row, column } = currentPosition;
+
+  const currentPeg = pegs[row][column];
+  currentPeg.color = colorPallet[r.GetKeyPressed()] ?? currentPeg.color;
+
+  return pegs;
+};
+function switchColumns(currentPosition) {
+  const { column } = currentPosition;
+
+  if (r.IsKeyPressed(r.KEY_RIGHT) && column < 3) currentPosition.column++;
+  if (r.IsKeyPressed(r.KEY_LEFT) && column > 0) currentPosition.column--;
+
+  return currentPosition;
+}
+
+const update = (world) => {
+  const { pegs, colorPallet, currentPosition } = world;
+  world.currentPosition = switchColumns(currentPosition);
+  world.pegs = changeColor(pegs, colorPallet, currentPosition);
+};
 
 const drawPegs = (rows) => {
   const drawColumns = (peg) => r.DrawCircleV(peg, peg.radius, peg.color);
@@ -28,10 +49,18 @@ const teardown = () => {
 const setup = () => {
   const window = {
     WIDTH: 400,
-    HEIGHT: 800,
+    HEIGHT: 1000,
     TITLE: "Mastermind",
     FPS: 120,
     BG: r.WHITE,
+  };
+
+  const colorPallet = {
+    49: r.RED, // for 1 it is ascii value
+    50: r.PURPLE, // 2
+    51: r.GOLD, // 3
+    52: r.BLUE, // 4
+    53: r.PINK, // 5
   };
 
   r.SetTraceLogLevel(r.LOG_NONE);
@@ -39,8 +68,9 @@ const setup = () => {
   r.SetTargetFPS(window.FPS);
 
   const pegs = createPegs();
+  const currentPosition = { column: 0, row: 0 };
 
-  return { window, pegs };
+  return { window, pegs, colorPallet, currentPosition };
 };
 
 module.exports = { running, setup, update, draw, teardown };
