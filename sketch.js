@@ -24,17 +24,9 @@ const switchColumns = (currentPosition) => {
   return currentPosition;
 };
 
-const switchRows = (currentPosition, pegs) => {
-  const isFilled = (peg) => {
-    return !isEqual(peg.color, r.GRAY);
-  };
-
-  const { row } = currentPosition;
-  const filled = pegs[row].every(isFilled);
-  if (r.IsKeyPressed(r.KEY_ENTER) && filled && row < 9) {
-    currentPosition.row++;
-    currentPosition.column = 0;
-  }
+const switchRows = (currentPosition) => {
+  currentPosition.row++;
+  currentPosition.column = 0;
   return currentPosition;
 };
 
@@ -43,7 +35,13 @@ const update = (world) => {
   const { row, column } = currentPosition;
 
   world.currentPosition = switchColumns(currentPosition);
-  world.currentPosition = switchRows(currentPosition, pegs);
+
+  const filled = pegs[row].every((peg) => !isEqual(peg.color, r.GRAY));
+
+  if (r.IsKeyPressed(r.KEY_ENTER) && filled && row < 9) {
+    world.currentPosition = switchRows(currentPosition);
+  }
+
   world.pegs = changeColor(pegs, colorPallet, currentPosition);
   world.posIndicator = { ...pegs[row][column], color: r.BLACK };
 };
