@@ -1,6 +1,7 @@
+const r = require("raylib");
+const { create: createIndicator } = require("./indicator.js");
 const { isEqual } = require("./isEqual");
 const { create: createPegs } = require("./peg");
-const r = require("raylib");
 
 const running = () => {
   return !r.WindowShouldClose();
@@ -51,12 +52,19 @@ const drawPegs = (rows) => {
   rows.forEach(drawColumns);
 };
 
+const drawIndicators = (rows) => {
+  const drawColumns = (indicator) =>
+    r.DrawCircleV(indicator, indicator.radius, indicator.color);
+  rows.forEach(drawColumns);
+};
+
 const draw = (world) => {
   const { posIndicator } = world;
   r.BeginDrawing();
   r.ClearBackground(world.window.BG);
 
   world.pegs.forEach(drawPegs);
+  world.indicators.forEach(drawIndicators);
   r.DrawRing(
     posIndicator,
     posIndicator.radius,
@@ -76,7 +84,7 @@ const teardown = () => {
 
 const setup = () => {
   const window = {
-    WIDTH: 400,
+    WIDTH: 480,
     HEIGHT: 1000,
     TITLE: "Mastermind",
     FPS: 120,
@@ -100,8 +108,16 @@ const setup = () => {
   const currentPosition = { column: 0, row: 0 };
 
   const posIndicator = { ...pegs[0][0], color: r.BLACK };
+  const indicators = createIndicator();
 
-  return { window, pegs, colorPallet, currentPosition, posIndicator };
+  return {
+    window,
+    pegs,
+    colorPallet,
+    currentPosition,
+    posIndicator,
+    indicators,
+  };
 };
 
 module.exports = { running, setup, update, draw, teardown };
