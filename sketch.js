@@ -7,8 +7,8 @@ const running = () => {
 
 const update = (world) => {};
 
-const drawPeg = (peg) => {
-  r.DrawCircleV(peg, peg.radius, peg.color);
+const drawPeg = (rows) => {
+  rows.forEach((peg) => r.DrawCircleV(peg, peg.radius, peg.color));
 };
 
 const draw = (world) => {
@@ -38,7 +38,6 @@ const setup = () => {
   r.SetTargetFPS(window.FPS);
 
   const pegs = createPegs();
-  console.log(pegs);
 
   return { window, pegs };
 };

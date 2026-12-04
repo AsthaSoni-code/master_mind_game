@@ -4,17 +4,27 @@ const create = () => {
   const rows = 10;
   const column = 4;
 
-  const addNew = (acc, ele) => {
+  const addNewPeg = (acc) => {
     const x = acc.at(-1).x + 80;
-    return [...acc, { x, y: 100, radius: 30, color: r.GRAY }];
+    return [...acc, { x, y: 40, radius: 30, color: r.GRAY }];
   };
 
-  return " "
+  const addRows = (acc) => {
+    const newColumn = acc.at(-1).map((peg) => ({ ...peg, y: peg.y + 80 }));
+    return [...acc, newColumn];
+  };
+
+  const pegColumn = " "
     .repeat(column - 1)
     .split("")
-    .reduce(addNew, [{ x: 40, y: 100, radius: 30, color: r.GRAY }]);
+    .reduce(addNewPeg, [{ x: 40, y: 40, radius: 30, color: r.GRAY }]);
 
-  // return [{ x: 100, y: 100, radius: 30, color: r.GRAY }];
+  const allPegs = " "
+    .repeat(rows - 1)
+    .split("")
+    .reduce(addRows, [pegColumn]);
+
+  return allPegs;
 };
 
 module.exports = { create };
