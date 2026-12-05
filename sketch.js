@@ -40,6 +40,14 @@ const changeIndicatorColor = (indicatorRow, indicatorColor) => {
   return indicatorRow;
 };
 
+const isWin = (indicatorColors) => {
+  return (
+    indicatorColors.every((indicatorColor) =>
+      isEqual(indicatorColor.color, r.GREEN),
+    ) && indicatorColors.length === 4
+  );
+};
+
 const update = (world) => {
   const { pegs, colorPallet, currentPosition, indicators } = world;
   const { row, column } = currentPosition;
@@ -53,11 +61,7 @@ const update = (world) => {
     const indicatorColors = getIndication(pegs[row], world.colourCode);
     indicators[row] = changeIndicatorColor(indicators[row], indicatorColors);
 
-    world.game.win =
-      indicatorColors.every((indicatorColor) =>
-        isEqual(indicatorColor.color, r.GREEN),
-      ) && indicatorColors.length === 4;
-
+    world.game.win = isWin(indicatorColors);
     world.currentPosition = switchRows(currentPosition);
     world.game.loose = currentPosition.row === 10 && !world.game.win;
   }
@@ -76,18 +80,15 @@ const drawIndicators = (rows) => {
   rows.forEach(drawColumns);
 };
 
-const drawPallerForUser = () => {
-  r.DrawRectangle(50, 850, 50, 50, r.RED);
-  r.DrawRectangle(110, 850, 50, 50, r.PURPLE);
-  r.DrawRectangle(170, 850, 50, 50, r.GOLD);
-  r.DrawRectangle(230, 850, 50, 50, r.BLUE);
-  r.DrawRectangle(290, 850, 50, 50, r.PINK);
+const drawColorPallet = (colorPallet) => {
+  const y = r.GetScreenHeight() - 180;
+  const colors = Object.values(colorPallet);
+  for (let index = 0; index < colors.length; index++) {
+    const x = (index + 1) * 50 + index * 10;
 
-  r.DrawText("1", 50 + 10, 850 + 10, 25, r.BLACK);
-  r.DrawText("2", 110 + 10, 850 + 10, 25, r.BLACK);
-  r.DrawText("3", 170 + 10, 850 + 10, 25, r.BLACK);
-  r.DrawText("4", 230 + 10, 850 + 10, 25, r.BLACK);
-  r.DrawText("5", 290 + 10, 850 + 10, 25, r.BLACK);
+    r.DrawRectangle(x, y, 50, 50, colors[index]);
+    r.DrawText(`${index + 1}`, x + 10, y + 10, 25, r.BLACK);
+  }
 };
 
 const draw = (world) => {
@@ -115,7 +116,7 @@ const draw = (world) => {
     r.DrawText("Loose", 100, r.GetScreenHeight() / 2, 60, r.RED);
   }
 
-  drawPallerForUser();
+  drawColorPallet(world.colorPallet);
 
   r.EndDrawing();
 };
@@ -174,7 +175,13 @@ const setup = () => {
   const posIndicator = { ...pegs[0][0], color: r.BLACK };
   const indicators = createIndicator();
 
-  const colourCode = getRandomColor();
+  // const colourCode = getRandomColor();
+  const colourCode = [
+    { color: r.PINK },
+    { color: r.BLUE },
+    { color: r.GOLD },
+    { color: r.PURPLE },
+  ];
 
   const game = { win: false, loose: false };
 
