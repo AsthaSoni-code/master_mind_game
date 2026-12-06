@@ -4,7 +4,7 @@ const create = () => {
   const rows = 10;
   const column = 4;
 
-  const addNewHintIndicator = (acc) => {
+  const addFeedbackPeg = (acc) => {
     const x = acc.at(-1).x + 30;
     return [...acc, { x, y: 40, radius: 10, color: r.GRAY }];
   };
@@ -16,19 +16,17 @@ const create = () => {
     return [...acc, newColumn];
   };
 
-  const indicatorColumn = " "
+  const feedbackPegColumn = " "
     .repeat(column - 1)
     .split("")
-    .reduce(addNewHintIndicator, [
-      { x: 350, y: 40, radius: 10, color: r.GRAY },
-    ]);
+    .reduce(addFeedbackPeg, [{ x: 350, y: 40, radius: 10, color: r.GRAY }]);
 
-  const allIndicators = " "
+  const feedbackPegs = " "
     .repeat(rows - 1)
     .split("")
-    .reduce(addRows, [indicatorColumn]);
+    .reduce(addRows, [feedbackPegColumn]);
 
-  return allIndicators;
+  return feedbackPegs;
 };
 
 module.exports = { create };

@@ -1,5 +1,5 @@
 const r = require("raylib");
-const { create: createIndicator } = require("./indicator.js");
+const { create: createFeedbackPegs } = require("./indicator.js");
 const { isEqual } = require("./isEqual");
 const { create: createPegs } = require("./peg");
 const { getFeedbackPegsColor } = require("./check_matching.js");
@@ -181,7 +181,7 @@ const setup = () => {
   const currentPosition = { column: 0, row: 0 };
 
   const posIndicator = { ...pegs[0][0], color: r.BLACK };
-  const feedbackPegs = createIndicator();
+  const feedbackPegs = createFeedbackPegs();
 
   // const colourCode = getRandomColor();
   const colourCode = [
