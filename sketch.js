@@ -40,7 +40,7 @@ const changeIndicatorColor = (indicatorRow, indicatorColor) => {
   return indicatorRow;
 };
 
-const isWin = (indicatorColors) => {
+const hasPlayerWon = (indicatorColors) => {
   return (
     indicatorColors.every((indicatorColor) =>
       isEqual(indicatorColor.color, r.GREEN),
@@ -48,22 +48,27 @@ const isWin = (indicatorColors) => {
   );
 };
 
+const shouldMoveToNextRow = (pegs) => {
+  const filled = pegs.every((peg) => !isEqual(peg.color, r.GRAY));
+  return r.IsKeyPressed(r.KEY_ENTER) && filled;
+};
+
 const update = (world) => {
-  const { pegs, colorPallet, currentPosition, indicators } = world;
-  const { row, column } = currentPosition;
   if (world.game.win || world.game.loose) return;
+
+  const { pegs, colorPallet, currentPosition, indicators, game } = world;
+  const { row, column } = currentPosition;
 
   world.currentPosition = switchColumns(currentPosition);
   world.pegs = changeColor(pegs, colorPallet, currentPosition);
 
-  const filled = pegs[row].every((peg) => !isEqual(peg.color, r.GRAY));
-  if (r.IsKeyPressed(r.KEY_ENTER) && filled && row < 10) {
+  if (shouldMoveToNextRow(pegs[row])) {
     const indicatorColors = getIndication(pegs[row], world.colourCode);
     indicators[row] = changeIndicatorColor(indicators[row], indicatorColors);
 
-    world.game.win = isWin(indicatorColors);
     world.currentPosition = switchRows(currentPosition);
-    world.game.loose = currentPosition.row === 10 && !world.game.win;
+    game.win = hasPlayerWon(indicatorColors);
+    game.loose = currentPosition.row === 10 && !game.win;
   }
 
   world.posIndicator = { ...pegs[row][column], color: r.BLACK };
