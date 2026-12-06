@@ -53,6 +53,10 @@ const shouldMoveToNextRow = (pegs) => {
   return r.IsKeyPressed(r.KEY_ENTER) && filled;
 };
 
+const getActiveSlot = (activeSlot, currentPeg) => {
+  return { ...activeSlot, x: currentPeg.x, y: currentPeg.y };
+};
+
 const update = (world) => {
   if (world.game.win || world.game.loose) return;
 
@@ -74,7 +78,7 @@ const update = (world) => {
     game.loose = currentPosition.row === 10 && !game.win;
   }
 
-  world.posIndicator = { ...pegs[row][column], color: r.BLACK };
+  world.activeSlot = getActiveSlot(world.activeSlot, pegs[row][column]);
 };
 
 const drawPegs = (rows) => {
@@ -82,10 +86,10 @@ const drawPegs = (rows) => {
   rows.forEach(drawColumns);
 };
 
-const drawIndicators = (rows) => {
-  const drawColumns = (indicator) =>
-    r.DrawCircleV(indicator, indicator.radius, indicator.color);
-  rows.forEach(drawColumns);
+const drawFeedbackPegs = (rows) => {
+  const drawFeedbackPeg = (feedbackPeg) =>
+    r.DrawCircleV(feedbackPeg, feedbackPeg.radius, feedbackPeg.color);
+  rows.forEach(drawFeedbackPeg);
 };
 
 const drawColorPallet = (colorPallet) => {
@@ -100,20 +104,20 @@ const drawColorPallet = (colorPallet) => {
 };
 
 const draw = (world) => {
-  const { posIndicator } = world;
+  const { activeSlot } = world;
   r.BeginDrawing();
   r.ClearBackground(world.window.BG);
 
   world.pegs.forEach(drawPegs);
-  world.feedbackPegs.forEach(drawIndicators);
+  world.feedbackPegs.forEach(drawFeedbackPegs);
   r.DrawRing(
-    posIndicator,
-    posIndicator.radius,
-    posIndicator.radius + 5,
-    0,
-    360,
-    30,
-    posIndicator.color,
+    activeSlot,
+    activeSlot.radius,
+    activeSlot.radius + 5,
+    activeSlot.startAngle,
+    activeSlot.endAngle,
+    activeSlot.segments,
+    activeSlot.color,
   );
 
   if (world.game.win) {
@@ -180,7 +184,14 @@ const setup = () => {
   const pegs = createPegs();
   const currentPosition = { column: 0, row: 0 };
 
-  const posIndicator = { ...pegs[0][0], color: r.BLACK };
+  const activeSlot = {
+    ...pegs[0][0],
+    color: r.BLACK,
+    startAngle: 0,
+    endAngle: 360,
+    segments: 30,
+  };
+
   const feedbackPegs = createFeedbackPegs();
 
   // const colourCode = getRandomColor();
@@ -199,7 +210,7 @@ const setup = () => {
     pegs,
     colorPallet,
     currentPosition,
-    posIndicator,
+    activeSlot,
     feedbackPegs,
     colourCode,
   };
