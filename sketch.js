@@ -53,8 +53,18 @@ const shouldMoveToNextRow = (pegs) => {
   return r.IsKeyPressed(r.KEY_ENTER) && filled;
 };
 
-const getActiveSlot = (activeSlot, currentPeg) => {
-  return { ...activeSlot, x: currentPeg.x, y: currentPeg.y };
+const getActiveSlot = (currentPeg) => {
+  const { x, y, radius } = currentPeg;
+  return {
+    x,
+    y,
+    rIn: radius,
+    rOut: radius + 5,
+    startAngle: 0,
+    endAngle: 360,
+    segs: 30,
+    color: r.BLACK,
+  };
 };
 
 const update = (world) => {
@@ -78,7 +88,7 @@ const update = (world) => {
     game.loose = currentPosition.row === 10 && !game.win;
   }
 
-  world.activeSlot = getActiveSlot(world.activeSlot, pegs[row][column]);
+  world.activeSlot = getActiveSlot(pegs[row][column]);
 };
 
 const drawPegs = (rows) => {
@@ -103,23 +113,18 @@ const drawColorPallet = (colorPallet) => {
   }
 };
 
+const drawActiveSlot = (activeSlot) => {
+  const { x, y, rIn, rOut, startAngle, endAngle, segs, color } = activeSlot;
+  r.DrawRing({ x, y }, rIn, rOut, startAngle, endAngle, segs, color);
+};
+
 const draw = (world) => {
-  const { activeSlot } = world;
   r.BeginDrawing();
   r.ClearBackground(world.window.BG);
 
   world.pegs.forEach(drawPegs);
   world.feedbackPegs.forEach(drawFeedbackPegs);
-  r.DrawRing(
-    activeSlot,
-    activeSlot.radius,
-    activeSlot.radius + 5,
-    activeSlot.startAngle,
-    activeSlot.endAngle,
-    activeSlot.segments,
-    activeSlot.color,
-  );
-
+  drawActiveSlot(world.activeSlot);
   if (world.game.win) {
     r.DrawText("Win", 100, r.GetScreenHeight() / 2, 60, r.GREEN);
   }
@@ -183,15 +188,7 @@ const setup = () => {
 
   const pegs = createPegs();
   const currentPosition = { column: 0, row: 0 };
-
-  const activeSlot = {
-    ...pegs[0][0],
-    color: r.BLACK,
-    startAngle: 0,
-    endAngle: 360,
-    segments: 30,
-  };
-
+  const activeSlot = getActiveSlot(pegs[0][0]);
   const feedbackPegs = createFeedbackPegs();
 
   // const colourCode = getRandomColor();
@@ -205,8 +202,8 @@ const setup = () => {
   const game = { win: false, loose: false };
 
   return {
-    game,
     window,
+    game,
     pegs,
     colorPallet,
     currentPosition,
