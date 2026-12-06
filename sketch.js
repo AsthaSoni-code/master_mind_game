@@ -1,6 +1,7 @@
 const r = require("raylib");
 const { isEqual } = require("./isEqual");
 const { getResultColors } = require("./check_matching.js");
+const { createColorCode } = require("./getRandomColors.js");
 
 const {
   create: createFeedbackPegs,
@@ -28,11 +29,7 @@ const switchColumns = (currentPosition, noOfColumns) => {
   return currentPosition;
 };
 
-const switchRows = (currentPosition) => {
-  currentPosition.row++;
-  currentPosition.column = 0;
-  return currentPosition;
-};
+const switchRows = ({ row }) => ({ row: row + 1, column: 0 });
 
 const hasPlayerWon = (resultColors, noOfColumns) => {
   return (
@@ -136,6 +133,7 @@ const setup = () => {
     51: r.GOLD, // 3
     52: r.BLUE, // 4
     53: r.PINK, // 5
+    54: r.BROWN, //6
   };
 
   r.SetTraceLogLevel(r.LOG_NONE);
@@ -148,15 +146,7 @@ const setup = () => {
   const feedbackPegs = createFeedbackPegs(noOfRows, noOfColumns);
   const currentPosition = { column: 0, row: 0 };
   const activeSlot = getActiveSlot(pegs[0][0]);
-
-  const colorCode = [
-    { color: r.PINK },
-    { color: r.BLUE },
-    { color: r.GOLD },
-    { color: r.PURPLE },
-    { color: r.RED },
-  ];
-
+  const colorCode = createColorCode(colorPallet, noOfColumns);
   const game = { win: false, loose: false };
 
   return {
