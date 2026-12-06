@@ -1,26 +1,28 @@
 const r = require("raylib");
-const { create: createFeedbackPegs } = require("./indicator.js");
 const { isEqual } = require("./isEqual");
-const { create: createPegs, draw: drawPegs } = require("./peg");
-const { getFeedbackPegsColor } = require("./check_matching.js");
+const { getResultColors } = require("./check_matching.js");
+
+const {
+  create: createFeedbackPegs,
+  draw: drawFeedbackPeg,
+  update: updateFeedbackPegs,
+} = require("./feedback_pegs.js");
+
+const {
+  create: createPegs,
+  draw: drawPegs,
+  update: updatePegs,
+} = require("./peg");
 
 const running = () => {
   return !r.WindowShouldClose();
 };
 
-const changeColor = (pegs, colorPallet, currentPosition) => {
-  const { row, column } = currentPosition;
-
-  const currentPeg = pegs[row][column];
-  currentPeg.color = colorPallet[r.GetKeyPressed()] ?? currentPeg.color;
-
-  return pegs;
-};
-
-const switchColumns = (currentPosition) => {
+const switchColumns = (currentPosition, noOfColumns) => {
   const { column } = currentPosition;
 
-  if (r.IsKeyPressed(r.KEY_RIGHT) && column < 3) currentPosition.column++;
+  if (r.IsKeyPressed(r.KEY_RIGHT) && column < noOfColumns - 1)
+    currentPosition.column++;
   if (r.IsKeyPressed(r.KEY_LEFT) && column > 0) currentPosition.column--;
 
   return currentPosition;
@@ -32,19 +34,11 @@ const switchRows = (currentPosition) => {
   return currentPosition;
 };
 
-const changeIndicatorColor = (indicatorRow, indicatorColor) => {
-  for (let i = 0; i < indicatorRow.length; i++) {
-    indicatorRow[i].color =
-      indicatorColor[i] === undefined ? r.GRAY : indicatorColor[i].color;
-  }
-  return indicatorRow;
-};
-
-const hasPlayerWon = (indicatorColors) => {
+const hasPlayerWon = (resultColors, noOfColumns) => {
   return (
-    indicatorColors.every((indicatorColor) =>
+    resultColors.every((indicatorColor) =>
       isEqual(indicatorColor.color, r.GREEN),
-    ) && indicatorColors.length === 4
+    ) && resultColors.length === noOfColumns
   );
 };
 
@@ -73,32 +67,22 @@ const update = (world) => {
   const { pegs, colorPallet, currentPosition, feedbackPegs, game } = world;
   const { row, column } = currentPosition;
 
-  world.currentPosition = switchColumns(currentPosition);
-  world.pegs = changeColor(pegs, colorPallet, currentPosition);
+  world.currentPosition = switchColumns(currentPosition, world.noOfColumns);
+  world.pegs = updatePegs(pegs, colorPallet, currentPosition);
 
   if (shouldMoveToNextRow(pegs[row])) {
-    const feedbackPegColors = getFeedbackPegsColor(pegs[row], world.colourCode);
-    feedbackPegs[row] = changeIndicatorColor(
-      feedbackPegs[row],
-      feedbackPegColors,
-    );
-
+    const resultColors = getResultColors(pegs[row], world.colorCode);
+    world.feedbackPegs = updateFeedbackPegs(feedbackPegs, resultColors, row);
     world.currentPosition = switchRows(currentPosition);
-    game.win = hasPlayerWon(feedbackPegColors);
-    game.loose = currentPosition.row === 10 && !game.win;
+    game.win = hasPlayerWon(resultColors, world.noOfColumns);
+    game.loose = currentPosition.row === world.noOfRows && !game.win;
   }
 
   world.activeSlot = getActiveSlot(pegs[row][column]);
 };
 
-const drawFeedbackPegs = (rows) => {
-  const drawFeedbackPeg = (feedbackPeg) =>
-    r.DrawCircleV(feedbackPeg, feedbackPeg.radius, feedbackPeg.color);
-  rows.forEach(drawFeedbackPeg);
-};
-
 const drawColorPallet = (colorPallet) => {
-  const y = r.GetScreenHeight() - 180;
+  const y = 10;
   const colors = Object.values(colorPallet);
   for (let index = 0; index < colors.length; index++) {
     const x = (index + 1) * 50 + index * 10;
@@ -118,8 +102,10 @@ const draw = (world) => {
   r.ClearBackground(world.window.BG);
 
   drawPegs(world.pegs);
-  world.feedbackPegs.forEach(drawFeedbackPegs);
+  drawFeedbackPeg(world.feedbackPegs);
   drawActiveSlot(world.activeSlot);
+  drawColorPallet(world.colorPallet);
+
   if (world.game.win) {
     r.DrawText("Win", 100, r.GetScreenHeight() / 2, 60, r.GREEN);
   }
@@ -128,8 +114,6 @@ const draw = (world) => {
     r.DrawText("Loose", 100, r.GetScreenHeight() / 2, 60, r.RED);
   }
 
-  drawColorPallet(world.colorPallet);
-
   r.EndDrawing();
 };
 
@@ -137,32 +121,9 @@ const teardown = () => {
   r.CloseWindow();
 };
 
-const getRandomColor = () => {
-  const result = [];
-  const colourCode = [
-    { color: r.PINK },
-    { color: r.BLUE },
-    { color: r.GOLD },
-    { color: r.PURPLE },
-  ];
-
-  const someRandom = [
-    [1, 2, 3, 0],
-    [2, 3, 0, 1],
-    [0, 3, 2, 1],
-  ];
-
-  const random = r.GetRandomValue(0, 2);
-
-  for (const value of someRandom[random]) {
-    result.push(colourCode[value]);
-  }
-  return result;
-};
-
 const setup = () => {
   const window = {
-    WIDTH: 480,
+    WIDTH: 500,
     HEIGHT: 1000,
     TITLE: "Mastermind",
     FPS: 120,
@@ -181,17 +142,19 @@ const setup = () => {
   r.InitWindow(window.WIDTH, window.HEIGHT, window.TITLE);
   r.SetTargetFPS(window.FPS);
 
-  const pegs = createPegs();
+  const noOfColumns = 5;
+  const noOfRows = 12;
+  const pegs = createPegs(noOfRows, noOfColumns);
+  const feedbackPegs = createFeedbackPegs(noOfRows, noOfColumns);
   const currentPosition = { column: 0, row: 0 };
   const activeSlot = getActiveSlot(pegs[0][0]);
-  const feedbackPegs = createFeedbackPegs();
 
-  // const colourCode = getRandomColor();
-  const colourCode = [
+  const colorCode = [
     { color: r.PINK },
     { color: r.BLUE },
     { color: r.GOLD },
     { color: r.PURPLE },
+    { color: r.RED },
   ];
 
   const game = { win: false, loose: false };
@@ -204,7 +167,9 @@ const setup = () => {
     currentPosition,
     activeSlot,
     feedbackPegs,
-    colourCode,
+    colorCode,
+    noOfColumns,
+    noOfRows,
   };
 };
 

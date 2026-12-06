@@ -1,9 +1,9 @@
 const r = require("raylib");
 const { isEqual } = require("./isEqual");
 
-const isColorPresent = (userInput, codeColour) => {
+const isColorPresent = (userInput, codeColor) => {
   const array1 = [...userInput];
-  const array2 = [...codeColour];
+  const array2 = [...codeColor];
 
   const result = [];
 
@@ -21,11 +21,11 @@ const isColorPresent = (userInput, codeColour) => {
   return result;
 };
 
-const getFeedbackPegsColor = (blocks, colourCode) => {
+const getResultColors = (blocks, colorCode) => {
   const userInputColour = blocks.map((n) => n.color);
-  const codeColour = colourCode.map((a) => a.color);
+  const codeColor = colorCode.map((a) => a.color);
 
-  return isColorPresent(userInputColour, codeColour);
+  return isColorPresent(userInputColour, codeColor);
 };
 
-module.exports = { getFeedbackPegsColor };
+module.exports = { getResultColors };

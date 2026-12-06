@@ -1,26 +1,23 @@
 const r = require("raylib");
 
-const create = () => {
-  const rows = 10;
-  const column = 4;
-
+const create = (noOfRows, noOfColumns) => {
   const addNewPeg = (acc) => {
-    const x = acc.at(-1).x + 80;
-    return [...acc, { x, y: 40, radius: 30, color: r.GRAY }];
+    const x = acc.at(-1).x + 60;
+    return [...acc, { x, y: 100, radius: 25, color: r.GRAY }];
   };
 
   const addRows = (acc) => {
-    const newColumn = acc.at(-1).map((peg) => ({ ...peg, y: peg.y + 80 }));
+    const newColumn = acc.at(-1).map((peg) => ({ ...peg, y: peg.y + 70 }));
     return [...acc, newColumn];
   };
 
   const pegColumn = " "
-    .repeat(column - 1)
+    .repeat(noOfColumns - 1)
     .split("")
-    .reduce(addNewPeg, [{ x: 40, y: 40, radius: 30, color: r.GRAY }]);
+    .reduce(addNewPeg, [{ x: 40, y: 100, radius: 25, color: r.GRAY }]);
 
   const allPegs = " "
-    .repeat(rows - 1)
+    .repeat(noOfRows - 1)
     .split("")
     .reduce(addRows, [pegColumn]);
 
@@ -36,4 +33,12 @@ const draw = (pegs) => {
   pegs.forEach(drawEachRow);
 };
 
-module.exports = { create, draw };
+const update = (pegs, colorPallet, currentPosition) => {
+  const { row, column } = currentPosition;
+  const currentPeg = pegs[row][column];
+
+  currentPeg.color = colorPallet[r.GetKeyPressed()] ?? currentPeg.color;
+  return pegs;
+};
+
+module.exports = { create, draw, update };
