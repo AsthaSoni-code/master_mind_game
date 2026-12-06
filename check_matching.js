@@ -21,11 +21,11 @@ const isColorPresent = (userInput, codeColour) => {
   return result;
 };
 
-const getIndication = (blocks, colourCode) => {
+const getFeedbackPegsColor = (blocks, colourCode) => {
   const userInputColour = blocks.map((n) => n.color);
   const codeColour = colourCode.map((a) => a.color);
 
   return isColorPresent(userInputColour, codeColour);
 };
 
-module.exports = { getIndication };
+module.exports = { getFeedbackPegsColor };

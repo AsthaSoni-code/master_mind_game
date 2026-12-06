@@ -2,7 +2,7 @@ const r = require("raylib");
 const { create: createIndicator } = require("./indicator.js");
 const { isEqual } = require("./isEqual");
 const { create: createPegs } = require("./peg");
-const { getIndication } = require("./check_matching.js");
+const { getFeedbackPegsColor } = require("./check_matching.js");
 
 const running = () => {
   return !r.WindowShouldClose();
@@ -56,18 +56,21 @@ const shouldMoveToNextRow = (pegs) => {
 const update = (world) => {
   if (world.game.win || world.game.loose) return;
 
-  const { pegs, colorPallet, currentPosition, indicators, game } = world;
+  const { pegs, colorPallet, currentPosition, feedbackPegs, game } = world;
   const { row, column } = currentPosition;
 
   world.currentPosition = switchColumns(currentPosition);
   world.pegs = changeColor(pegs, colorPallet, currentPosition);
 
   if (shouldMoveToNextRow(pegs[row])) {
-    const indicatorColors = getIndication(pegs[row], world.colourCode);
-    indicators[row] = changeIndicatorColor(indicators[row], indicatorColors);
+    const feedbackPegColors = getFeedbackPegsColor(pegs[row], world.colourCode);
+    feedbackPegs[row] = changeIndicatorColor(
+      feedbackPegs[row],
+      feedbackPegColors,
+    );
 
     world.currentPosition = switchRows(currentPosition);
-    game.win = hasPlayerWon(indicatorColors);
+    game.win = hasPlayerWon(feedbackPegColors);
     game.loose = currentPosition.row === 10 && !game.win;
   }
 
@@ -102,7 +105,7 @@ const draw = (world) => {
   r.ClearBackground(world.window.BG);
 
   world.pegs.forEach(drawPegs);
-  world.indicators.forEach(drawIndicators);
+  world.feedbackPegs.forEach(drawIndicators);
   r.DrawRing(
     posIndicator,
     posIndicator.radius,
@@ -178,7 +181,7 @@ const setup = () => {
   const currentPosition = { column: 0, row: 0 };
 
   const posIndicator = { ...pegs[0][0], color: r.BLACK };
-  const indicators = createIndicator();
+  const feedbackPegs = createIndicator();
 
   // const colourCode = getRandomColor();
   const colourCode = [
@@ -197,7 +200,7 @@ const setup = () => {
     colorPallet,
     currentPosition,
     posIndicator,
-    indicators,
+    feedbackPegs,
     colourCode,
   };
 };
