@@ -27,4 +27,13 @@ const create = () => {
   return allPegs;
 };
 
-module.exports = { create };
+const drawEachRow = (rows) => {
+  const drawPeg = (peg) => r.DrawCircleV(peg, peg.radius, peg.color);
+  rows.forEach(drawPeg);
+};
+
+const draw = (pegs) => {
+  pegs.forEach(drawEachRow);
+};
+
+module.exports = { create, draw };

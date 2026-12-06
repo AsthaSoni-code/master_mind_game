@@ -1,7 +1,7 @@
 const r = require("raylib");
 const { create: createFeedbackPegs } = require("./indicator.js");
 const { isEqual } = require("./isEqual");
-const { create: createPegs } = require("./peg");
+const { create: createPegs, draw: drawPegs } = require("./peg");
 const { getFeedbackPegsColor } = require("./check_matching.js");
 
 const running = () => {
@@ -91,11 +91,6 @@ const update = (world) => {
   world.activeSlot = getActiveSlot(pegs[row][column]);
 };
 
-const drawPegs = (rows) => {
-  const drawColumns = (peg) => r.DrawCircleV(peg, peg.radius, peg.color);
-  rows.forEach(drawColumns);
-};
-
 const drawFeedbackPegs = (rows) => {
   const drawFeedbackPeg = (feedbackPeg) =>
     r.DrawCircleV(feedbackPeg, feedbackPeg.radius, feedbackPeg.color);
@@ -122,7 +117,7 @@ const draw = (world) => {
   r.BeginDrawing();
   r.ClearBackground(world.window.BG);
 
-  world.pegs.forEach(drawPegs);
+  drawPegs(world.pegs);
   world.feedbackPegs.forEach(drawFeedbackPegs);
   drawActiveSlot(world.activeSlot);
   if (world.game.win) {
