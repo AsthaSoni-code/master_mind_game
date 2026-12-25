@@ -62,10 +62,10 @@ const update = (world) => {
   world.pegs = updatePegs(pegs, colorPallet, currentPosition);
 
   if (shouldMoveToNextRow(pegs[row])) {
-    const results = getResults(pegs[row], world.colorCode);
-    world.feedbackPegs = updateFeedbackPegs(feedbackPegs, row, results);
+    world.results = getResults(pegs[row], world.colorCode, world.results);
+    world.feedbackPegs = updateFeedbackPegs(feedbackPegs, row, world.results);
     world.currentPosition = switchRows(currentPosition);
-    game.win = hasPlayerWon(results, world.noOfColumns);
+    game.win = hasPlayerWon(world.results, world.noOfColumns);
     game.loose = currentPosition.row === world.noOfRows && !game.win;
   }
 
@@ -144,6 +144,7 @@ const setup = () => {
   // const colorCode = createColorCode(colorPallet, noOfColumns);
   const colorCode = [49, 50, 51, 52, 53];
   const game = { win: false, loose: false };
+  const results = { exactMatch: 0, exist: 0, missing: 0 };
 
   return {
     window,
@@ -156,6 +157,7 @@ const setup = () => {
     colorCode,
     noOfColumns,
     noOfRows,
+    results,
   };
 };
 

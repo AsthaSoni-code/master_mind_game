@@ -1,32 +1,24 @@
 const r = require("raylib");
 const { isEqual } = require("./isEqual");
 
-const isColorPresent = (userInput, code) => {
+const getResults = (userInput, code, results) => {
+  const userInputCode = userInput.map((n) => n.code);
   const remainingCode = [...code];
-  let exactMatch = 0;
-  let exist = 0;
+  const updatedResult = { ...results };
 
-  for (let i = 0; i < userInput.length; i++) {
+  for (let i = 0; i < userInputCode.length; i++) {
     for (let j = 0; j < remainingCode.length; j++) {
-      if (isEqual(userInput[i], remainingCode[j])) {
-        i === j ? exactMatch++ : exist++;
+      if (isEqual(userInputCode[i], remainingCode[j])) {
+        i === j ? updatedResult.exactMatch++ : updatedResult.exist++;
         remainingCode[j] = null;
         break;
       }
     }
   }
 
-  return {
-    exactMatch,
-    exist,
-    missing: code.length - (exactMatch + exist),
-  };
-};
-
-const getResults = (blocks, code) => {
-  const userInputCode = blocks.map((n) => n.code);
-
-  return isColorPresent(userInputCode, code);
+  updatedResult.missing =
+    code.length - (updatedResult.exactMatch + updatedResult.exist);
+  return updatedResult;
 };
 
 module.exports = { getResults };
