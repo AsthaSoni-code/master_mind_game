@@ -3,7 +3,7 @@ const r = require("raylib");
 const getResults = (userInput, code, results) => {
   const userInputCode = userInput.map((n) => n.code);
   const remainingCode = [...code];
-  const updatedResult = { ...results };
+  const updatedResult = { exactMatch: 0, exist: 0, missing: 0 };
 
   for (let i = 0; i < userInputCode.length; i++) {
     for (let j = 0; j < remainingCode.length; j++) {
@@ -17,6 +17,7 @@ const getResults = (userInput, code, results) => {
 
   updatedResult.missing =
     code.length - (updatedResult.exactMatch + updatedResult.exist);
+
   return updatedResult;
 };
 

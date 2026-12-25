@@ -1,6 +1,12 @@
 const r = require("raylib");
 
 const create = (noOfRows, noOfColumns) => {
+  const colorPallet = {
+    0: r.GREEN,
+    1: r.ORANGE,
+    2: r.GRAY,
+  };
+
   const addFeedbackPeg = (acc) => {
     const x = acc.at(-1).x + 30;
     return [...acc, { x, y: 100, radius: 10, color: r.GRAY }];
@@ -23,24 +29,33 @@ const create = (noOfRows, noOfColumns) => {
     .split("")
     .reduce(addRows, [feedbackPegColumn]);
 
-  return feedbackPegs;
-};
+  const drawEachRow = (rows) => {
+    const drawFeedbackPeg = (feedbackPeg) =>
+      r.DrawCircleV(feedbackPeg, feedbackPeg.radius, feedbackPeg.color);
+    rows.forEach(drawFeedbackPeg);
+  };
 
-const drawEachRow = (rows) => {
-  const drawFeedbackPeg = (feedbackPeg) =>
-    r.DrawCircleV(feedbackPeg, feedbackPeg.radius, feedbackPeg.color);
-  rows.forEach(drawFeedbackPeg);
-};
+  const draw = () => {
+    feedbackPegs.forEach(drawEachRow);
+  };
 
-const draw = (feedbackPegs) => {
-  feedbackPegs.forEach(drawEachRow);
-};
+  const colorIt = (row, pegCodes) => {
+    const currentRowPegs = feedbackPegs[row];
+    for (let i = 0; i < currentRowPegs.length; i++) {
+      currentRowPegs[i].color = colorPallet[pegCodes[i]];
+    }
 
-const colorIt = (feedbackPegRow, pegCodes, colorPallet) => {
-  for (let i = 0; i < feedbackPegRow.length; i++) {
-    feedbackPegRow[i].color = colorPallet[pegCodes[i]];
-  }
-  return feedbackPegRow;
+    return currentRowPegs;
+  };
+
+  const update = (row, results) => {
+    // console.log(results, row);
+
+    const pegCodes = getPegCodes(results);
+    feedbackPegs[row] = colorIt(row, pegCodes);
+  };
+
+  return { draw, update };
 };
 
 const getPegCodes = (results) => {
@@ -56,15 +71,4 @@ const getPegCodes = (results) => {
   return pegCodes;
 };
 
-const update = (feedbackPegs, row, results) => {
-  const colorPallet = {
-    0: r.GREEN,
-    1: r.ORANGE,
-    2: r.GRAY,
-  };
-  const pegCodes = getPegCodes(results);
-  feedbackPegs[row] = colorIt(feedbackPegs[row], pegCodes, colorPallet);
-  return feedbackPegs;
-};
-
-module.exports = { create, draw, update };
+module.exports = { create };

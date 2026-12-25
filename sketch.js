@@ -2,11 +2,7 @@ const r = require("raylib");
 const { getResults } = require("./check_matching.js");
 const { generateCode } = require("./getRandomColors.js");
 
-const {
-  create: createFeedbackPegs,
-  draw: drawFeedbackPeg,
-  update: updateFeedbackPegs,
-} = require("./feedback_pegs.js");
+const { create: createFeedbackPegs } = require("./feedback_pegs.js");
 
 const { create: createPegs } = require("./peg");
 
@@ -58,7 +54,7 @@ const update = (world) => {
 
   if (shouldMoveToNextRow(pegs.get()[row])) {
     world.results = getResults(pegs.get()[row], world.colorCode, world.results);
-    world.feedbackPegs = updateFeedbackPegs(feedbackPegs, row, world.results);
+    feedbackPegs.update(row, world.results);
     world.currentPos = switchRows(currentPos);
     game.win = hasPlayerWon(world.results, world.noOfColumns);
     game.loose = currentPos.row === world.noOfRows && !game.win;
@@ -85,20 +81,28 @@ const drawActiveSlot = (activeSlot) => {
 };
 
 const draw = (world) => {
+  const {
+    pegs,
+    feedbackPegs,
+    activeSlot,
+    colorPallet,
+    game: { win, loose },
+    window: { BG },
+  } = world;
   r.BeginDrawing();
-  r.ClearBackground(world.window.BG);
+  r.ClearBackground(BG);
 
-  world.pegs.draw();
+  pegs.draw();
+  feedbackPegs.draw();
 
-  drawFeedbackPeg(world.feedbackPegs);
-  drawActiveSlot(world.activeSlot);
-  drawColorPallet(world.colorPallet);
+  drawActiveSlot(activeSlot);
+  drawColorPallet(colorPallet);
 
-  if (world.game.win) {
+  if (win) {
     r.DrawText("Win", 100, r.GetScreenHeight() / 2, 60, r.GREEN);
   }
 
-  if (world.game.loose) {
+  if (loose) {
     r.DrawText("Loose", 100, r.GetScreenHeight() / 2, 60, r.RED);
   }
 

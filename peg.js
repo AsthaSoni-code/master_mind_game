@@ -16,7 +16,7 @@ const create = (noOfRows, noOfColumns) => {
     .split("")
     .reduce(addNewPeg, [{ x: 40, y: 100, radius: 25, color: r.GRAY, code: 1 }]);
 
-  const allPegs = " "
+  const pegs = " "
     .repeat(noOfRows - 1)
     .split("")
     .reduce(addRows, [pegColumn]);
@@ -27,21 +27,21 @@ const create = (noOfRows, noOfColumns) => {
   };
 
   const draw = () => {
-    allPegs.forEach(drawEachRow);
+    pegs.forEach(drawEachRow);
   };
 
   const update = (colorPallet, currentPosition) => {
     const { row, column } = currentPosition;
-    const currentPeg = allPegs[row][column];
+    const currentPeg = pegs[row][column];
     const validCodes = [49, 50, 51, 52, 53, 54];
     const key = r.GetKeyPressed();
 
     currentPeg.code = validCodes.includes(key) ? key : currentPeg.code;
     currentPeg.color = colorPallet[currentPeg.code];
-    return allPegs;
+    return pegs;
   };
 
-  const get = () => [...allPegs];
+  const get = () => [...pegs];
 
   return { draw, update, get };
 };
