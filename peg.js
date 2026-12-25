@@ -36,10 +36,11 @@ const draw = (pegs) => {
 const update = (pegs, colorPallet, currentPosition) => {
   const { row, column } = currentPosition;
   const currentPeg = pegs[row][column];
+  const validCodes = [49, 50, 51, 52, 53, 54];
+  const key = r.GetKeyPressed();
 
-  currentPeg.code = r.GetKeyPressed() || currentPeg.code;
-
-  currentPeg.color = colorPallet[currentPeg.code] ?? currentPeg.color;
+  currentPeg.code = validCodes.includes(key) ? key : currentPeg.code;
+  currentPeg.color = colorPallet[currentPeg.code];
   return pegs;
 };
 
