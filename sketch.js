@@ -31,13 +31,7 @@ const switchColumns = (currentPosition, noOfColumns) => {
 
 const switchRows = ({ row }) => ({ row: row + 1, column: 0 });
 
-const hasPlayerWon = (resultColors, noOfColumns) => {
-  return (
-    resultColors.every((indicatorColor) =>
-      isEqual(indicatorColor.color, r.GREEN),
-    ) && resultColors.length === noOfColumns
-  );
-};
+const hasPlayerWon = (results, noOfCol) => results.exactMatch === noOfCol;
 
 const shouldMoveToNextRow = (pegs) => {
   const filled = pegs.every((peg) => !isEqual(peg.color, r.GRAY));
@@ -71,7 +65,7 @@ const update = (world) => {
     const results = getResults(pegs[row], world.colorCode);
     world.feedbackPegs = updateFeedbackPegs(feedbackPegs, row, results);
     world.currentPosition = switchRows(currentPosition);
-    game.win = hasPlayerWon(resultColors, world.noOfColumns);
+    game.win = hasPlayerWon(results, world.noOfColumns);
     game.loose = currentPosition.row === world.noOfRows && !game.win;
   }
 

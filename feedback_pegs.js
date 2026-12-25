@@ -60,7 +60,7 @@ const update = (feedbackPegs, row, results) => {
   const colorPallet = {
     0: r.GREEN,
     1: r.ORANGE,
-    3: r.GRAY,
+    2: r.GRAY,
   };
   const pegCodes = getPegCodes(results);
   feedbackPegs[row] = colorIt(feedbackPegs[row], pegCodes, colorPallet);

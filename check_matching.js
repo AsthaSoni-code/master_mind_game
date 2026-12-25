@@ -16,12 +16,6 @@ const isColorPresent = (userInput, code) => {
     }
   }
 
-  console.log({
-    exactMatch,
-    exist,
-    missing: code.length - (exactMatch + exist),
-  });
-
   return {
     exactMatch,
     exist,
