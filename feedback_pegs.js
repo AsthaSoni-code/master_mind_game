@@ -36,16 +36,29 @@ const draw = (feedbackPegs) => {
   feedbackPegs.forEach(drawEachRow);
 };
 
-const colorIt = (feedbackPegRow, resultColors) => {
+const colorIt = (feedbackPegRow, colors) => {
   for (let i = 0; i < feedbackPegRow.length; i++) {
-    feedbackPegRow[i].color =
-      resultColors[i] === undefined ? r.GRAY : resultColors[i].color;
+    feedbackPegRow[i].color = colors[i];
   }
   return feedbackPegRow;
 };
 
-const update = (feedbackPegs, resultColors, row) => {
-  feedbackPegs[row] = colorIt(feedbackPegs[row], resultColors);
+const getColors = (results, matchStatusColors) => {
+  const colors = [];
+  const types = Object.keys(results);
+
+  types.forEach((type) => {
+    for (let index = 0; index < results[type]; index++) {
+      colors.push(matchStatusColors[type]);
+    }
+  });
+
+  return colors;
+};
+
+const update = (feedbackPegs, results, row, matchStatusColors) => {
+  const colors = getColors(results, matchStatusColors);
+  feedbackPegs[row] = colorIt(feedbackPegs[row], colors);
   return feedbackPegs;
 };
 

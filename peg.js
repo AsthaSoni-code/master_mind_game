@@ -3,7 +3,7 @@ const r = require("raylib");
 const create = (noOfRows, noOfColumns) => {
   const addNewPeg = (acc) => {
     const x = acc.at(-1).x + 60;
-    return [...acc, { x, y: 100, radius: 25, color: r.GRAY }];
+    return [...acc, { x, y: 100, radius: 25, color: r.GRAY, code: 1 }];
   };
 
   const addRows = (acc) => {
@@ -14,7 +14,7 @@ const create = (noOfRows, noOfColumns) => {
   const pegColumn = " "
     .repeat(noOfColumns - 1)
     .split("")
-    .reduce(addNewPeg, [{ x: 40, y: 100, radius: 25, color: r.GRAY }]);
+    .reduce(addNewPeg, [{ x: 40, y: 100, radius: 25, color: r.GRAY, code: 1 }]);
 
   const allPegs = " "
     .repeat(noOfRows - 1)
@@ -37,7 +37,9 @@ const update = (pegs, colorPallet, currentPosition) => {
   const { row, column } = currentPosition;
   const currentPeg = pegs[row][column];
 
-  currentPeg.color = colorPallet[r.GetKeyPressed()] ?? currentPeg.color;
+  currentPeg.code = r.GetKeyPressed() || currentPeg.code;
+
+  currentPeg.color = colorPallet[currentPeg.code] ?? currentPeg.color;
   return pegs;
 };
 

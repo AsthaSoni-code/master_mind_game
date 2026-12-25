@@ -128,6 +128,7 @@ const setup = () => {
   };
 
   const colorPallet = {
+    1: r.GRAY,
     49: r.RED, // for 1 it is ascii value
     50: r.PURPLE, // 2
     51: r.GOLD, // 3
