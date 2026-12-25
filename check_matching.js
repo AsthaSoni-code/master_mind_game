@@ -1,5 +1,4 @@
 const r = require("raylib");
-const { isEqual } = require("./isEqual");
 
 const getResults = (userInput, code, results) => {
   const userInputCode = userInput.map((n) => n.code);
@@ -8,7 +7,7 @@ const getResults = (userInput, code, results) => {
 
   for (let i = 0; i < userInputCode.length; i++) {
     for (let j = 0; j < remainingCode.length; j++) {
-      if (isEqual(userInputCode[i], remainingCode[j])) {
+      if (userInputCode[i] === remainingCode[j]) {
         i === j ? updatedResult.exactMatch++ : updatedResult.exist++;
         remainingCode[j] = null;
         break;

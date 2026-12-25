@@ -1,5 +1,4 @@
 const r = require("raylib");
-const { isEqual } = require("./isEqual");
 const { getResults } = require("./check_matching.js");
 const { createColorCode } = require("./getRandomColors.js");
 
@@ -34,7 +33,7 @@ const switchRows = ({ row }) => ({ row: row + 1, column: 0 });
 const hasPlayerWon = (results, noOfCol) => results.exactMatch === noOfCol;
 
 const shouldMoveToNextRow = (pegs) => {
-  const filled = pegs.every((peg) => !isEqual(peg.color, r.GRAY));
+  const filled = pegs.every((peg) => peg.code !== 1);
   return r.IsKeyPressed(r.KEY_ENTER) && filled;
 };
 
