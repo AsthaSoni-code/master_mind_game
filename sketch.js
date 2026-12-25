@@ -1,6 +1,6 @@
 const r = require("raylib");
 const { getResults } = require("./check_matching.js");
-const { createColorCode } = require("./getRandomColors.js");
+const { generateCode } = require("./getRandomColors.js");
 
 const {
   create: createFeedbackPegs,
@@ -73,7 +73,8 @@ const update = (world) => {
 
 const drawColorPallet = (colorPallet) => {
   const y = 10;
-  const colors = Object.values(colorPallet);
+  const colors = Object.values(colorPallet).slice(1);
+
   for (let index = 0; index < colors.length; index++) {
     const x = (index + 1) * 50 + index * 10;
 
@@ -121,13 +122,13 @@ const setup = () => {
   };
 
   const colorPallet = {
+    1: r.GRAY,
     49: r.RED, // for 1 it is ascii value
     50: r.PURPLE, // 2
     51: r.GOLD, // 3
     52: r.BLUE, // 4
     53: r.PINK, // 5
     54: r.BROWN, //6
-    1: r.GRAY,
   };
 
   r.SetTraceLogLevel(r.LOG_NONE);
@@ -140,8 +141,7 @@ const setup = () => {
   const feedbackPegs = createFeedbackPegs(noOfRows, noOfColumns);
   const currentPosition = { column: 0, row: 0 };
   const activeSlot = getActiveSlot(pegs[0][0]);
-  // const colorCode = createColorCode(colorPallet, noOfColumns);
-  const colorCode = [49, 50, 51, 52, 53];
+  const colorCode = generateCode(colorPallet, noOfColumns);
   const game = { win: false, loose: false };
   const results = { exactMatch: 0, exist: 0, missing: 0 };
 

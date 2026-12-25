@@ -1,16 +1,16 @@
 const { GetRandomValue } = require("raylib");
 
-const createColorCode = (colorPallet, noOfColumns) => {
-  const availbleColors = Object.values(colorPallet);
-  const colorCode = [];
+const generateCode = (colorPallet, noOfColumns) => {
+  const avilbleCode = Object.keys(colorPallet);
+  const code = [];
 
   for (let index = 0; index < noOfColumns; index++) {
-    const number = GetRandomValue(0, availbleColors.length - 1);
-    colorCode.push({ color: availbleColors[number] });
-    availbleColors.splice(number, 1);
+    const number = GetRandomValue(0, avilbleCode.length - 1);
+    code.push(Number(avilbleCode[number]));
+    avilbleCode.splice(number, 1);
   }
 
-  return colorCode;
+  return code;
 };
 
-module.exports = { createColorCode };
+module.exports = { generateCode };
