@@ -8,24 +8,20 @@ const {
   update: updateFeedbackPegs,
 } = require("./feedback_pegs.js");
 
-const {
-  create: createPegs,
-  draw: drawPegs,
-  update: updatePegs,
-} = require("./peg");
+const { create: createPegs } = require("./peg");
 
 const running = () => {
   return !r.WindowShouldClose();
 };
 
-const switchColumns = (currentPosition, noOfColumns) => {
-  const { column } = currentPosition;
+const switchColumns = (currentPos, noOfColumns) => {
+  const { column } = currentPos;
 
   if (r.IsKeyPressed(r.KEY_RIGHT) && column < noOfColumns - 1)
-    currentPosition.column++;
-  if (r.IsKeyPressed(r.KEY_LEFT) && column > 0) currentPosition.column--;
+    currentPos.column++;
+  if (r.IsKeyPressed(r.KEY_LEFT) && column > 0) currentPos.column--;
 
-  return currentPosition;
+  return currentPos;
 };
 
 const switchRows = ({ row }) => ({ row: row + 1, column: 0 });
@@ -54,21 +50,21 @@ const getActiveSlot = (currentPeg) => {
 const update = (world) => {
   if (world.game.win || world.game.loose) return;
 
-  const { pegs, colorPallet, currentPosition, feedbackPegs, game } = world;
-  const { row, column } = currentPosition;
+  const { pegs, colorPallet, currentPos, feedbackPegs, game } = world;
+  const { row, column } = currentPos;
 
-  world.currentPosition = switchColumns(currentPosition, world.noOfColumns);
-  world.pegs = updatePegs(pegs, colorPallet, currentPosition);
+  world.currentPos = switchColumns(currentPos, world.noOfColumns);
+  pegs.update(colorPallet, currentPos);
 
-  if (shouldMoveToNextRow(pegs[row])) {
-    world.results = getResults(pegs[row], world.colorCode, world.results);
+  if (shouldMoveToNextRow(pegs.get()[row])) {
+    world.results = getResults(pegs.get()[row], world.colorCode, world.results);
     world.feedbackPegs = updateFeedbackPegs(feedbackPegs, row, world.results);
-    world.currentPosition = switchRows(currentPosition);
+    world.currentPos = switchRows(currentPos);
     game.win = hasPlayerWon(world.results, world.noOfColumns);
-    game.loose = currentPosition.row === world.noOfRows && !game.win;
+    game.loose = currentPos.row === world.noOfRows && !game.win;
   }
 
-  world.activeSlot = getActiveSlot(pegs[row][column]);
+  world.activeSlot = getActiveSlot(pegs.get()[row][column]);
 };
 
 const drawColorPallet = (colorPallet) => {
@@ -92,7 +88,8 @@ const draw = (world) => {
   r.BeginDrawing();
   r.ClearBackground(world.window.BG);
 
-  drawPegs(world.pegs);
+  world.pegs.draw();
+
   drawFeedbackPeg(world.feedbackPegs);
   drawActiveSlot(world.activeSlot);
   drawColorPallet(world.colorPallet);
@@ -139,8 +136,8 @@ const setup = () => {
   const noOfRows = 12;
   const pegs = createPegs(noOfRows, noOfColumns);
   const feedbackPegs = createFeedbackPegs(noOfRows, noOfColumns);
-  const currentPosition = { column: 0, row: 0 };
-  const activeSlot = getActiveSlot(pegs[0][0]);
+  const currentPos = { column: 0, row: 0 };
+  const activeSlot = getActiveSlot(pegs.get()[0][0]);
   const colorCode = generateCode(colorPallet, noOfColumns);
   const game = { win: false, loose: false };
   const results = { exactMatch: 0, exist: 0, missing: 0 };
@@ -150,7 +147,7 @@ const setup = () => {
     game,
     pegs,
     colorPallet,
-    currentPosition,
+    currentPos,
     activeSlot,
     feedbackPegs,
     colorCode,

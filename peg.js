@@ -21,27 +21,29 @@ const create = (noOfRows, noOfColumns) => {
     .split("")
     .reduce(addRows, [pegColumn]);
 
-  return allPegs;
+  const drawEachRow = (rows) => {
+    const drawPeg = (peg) => r.DrawCircleV(peg, peg.radius, peg.color);
+    rows.forEach(drawPeg);
+  };
+
+  const draw = () => {
+    allPegs.forEach(drawEachRow);
+  };
+
+  const update = (colorPallet, currentPosition) => {
+    const { row, column } = currentPosition;
+    const currentPeg = allPegs[row][column];
+    const validCodes = [49, 50, 51, 52, 53, 54];
+    const key = r.GetKeyPressed();
+
+    currentPeg.code = validCodes.includes(key) ? key : currentPeg.code;
+    currentPeg.color = colorPallet[currentPeg.code];
+    return allPegs;
+  };
+
+  const get = () => [...allPegs];
+
+  return { draw, update, get };
 };
 
-const drawEachRow = (rows) => {
-  const drawPeg = (peg) => r.DrawCircleV(peg, peg.radius, peg.color);
-  rows.forEach(drawPeg);
-};
-
-const draw = (pegs) => {
-  pegs.forEach(drawEachRow);
-};
-
-const update = (pegs, colorPallet, currentPosition) => {
-  const { row, column } = currentPosition;
-  const currentPeg = pegs[row][column];
-  const validCodes = [49, 50, 51, 52, 53, 54];
-  const key = r.GetKeyPressed();
-
-  currentPeg.code = validCodes.includes(key) ? key : currentPeg.code;
-  currentPeg.color = colorPallet[currentPeg.code];
-  return pegs;
-};
-
-module.exports = { create, draw, update };
+module.exports = { create };
